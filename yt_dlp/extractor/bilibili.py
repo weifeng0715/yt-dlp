@@ -129,6 +129,11 @@ class BilibiliBaseIE(InfoExtractor):
                 }),
                 **parse_resolution(traverse_obj(play_info, ('quality', {format_names.get}))),
             })
+
+        for fmt in formats:
+            # CDN mirrors return 403/567 unless the request has a bounded Range header
+            if not fmt.get('fragments'):
+                fmt.setdefault('downloader_options', {}).setdefault('http_chunk_size', 10 << 20)
         return formats
 
     def _get_wbi_key(self, video_id):
